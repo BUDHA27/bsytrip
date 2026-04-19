@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(curl -sL --max-filesize 5000000 \"https://api.anthropic.com/v1/design/h/j81PBwecLeLfQjVtiJ9npg?open_file=README.md\" -o /tmp/design_readme.txt)",
+      "Read(//tmp/**)"
+    ]
+  }
+}

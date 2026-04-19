@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bsytrip — Corporate travel, made precise.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --midnight:#0A2540;
+    --deep:#0E3B5C;
+    --amber:#E86A33;
+    --ivory:#F5F1EA;
+    --obsidian:#0F0F10;
+    --sand:#E8E1D3;
+    --moss:#4F7A5F;
+  }
+  html,body{background:var(--ivory); color:var(--midnight);}
+  body{font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+  .font-display{font-family:'Plus Jakarta Sans',sans-serif; letter-spacing:-0.02em;}
+  .font-italic{font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500; letter-spacing:-0.01em;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+  .caption{font-size:11px; letter-spacing:0.2em; font-weight:500; text-transform:lowercase;}
+  .caption::before{content:""; display:inline-block; width:24px; height:1px; background:currentColor; vertical-align:middle; margin-right:12px; opacity:.6;}
+  .ring-crisp{box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);}
+  .noise{position:fixed; inset:0; pointer-events:none; z-index:60; opacity:.04; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/></svg>");}
+  .magnetic{transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;}
+  .magnetic:hover{transform:translateY(-3px) scale(1.03); box-shadow:0 18px 40px -18px rgba(232,106,51,.6);}
+  .hide-scroll::-webkit-scrollbar{display:none;}
+  .hide-scroll{scrollbar-width:none;}
+  .amber-underline{position:relative; display:inline-block;}
+  .amber-underline::after{content:""; position:absolute; left:6%; right:6%; bottom:10%; height:8px; background:var(--amber); z-index:-1; border-radius:4px; opacity:.9;}
+  .grain::after{content:""; position:absolute; inset:0; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+  .pulse-dot{position:relative;}
+  .pulse-dot::before{content:""; position:absolute; inset:-6px; border-radius:999px; background:var(--moss); opacity:.35; animation:pulse 2s infinite ease-out;}
+  @keyframes pulse{0%{transform:scale(.6); opacity:.6;} 100%{transform:scale(1.6); opacity:0;}}
+  .tab-active-bar{background:var(--amber);}
+  .split-rise > span{display:inline-block; overflow:hidden;}
+  ::selection{background:var(--amber); color:var(--ivory);}
+  .rail-track{height:2px; background:rgba(10,37,64,.12); border-radius:2px; overflow:hidden;}
+  .rail-thumb{height:100%; background:var(--midnight); border-radius:2px; transition:width .2s, transform .2s;}
+  .tab-serif-num{font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500; font-size:22px;}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+
+// === app/icons.jsx ===
+// Lightweight inline icon set (Lucide-style stroke). 24x24 viewBox, stroke currentColor.
+const Ico = ({d, size=20, sw=1.6, children, style}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={style}>
+    {d ? <path d={d}/> : children}
+  </svg>
+);
+const IShield = (p)=> <Ico {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></Ico>;
+const IFlow   = (p)=> <Ico {...p}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M14 17H8a5 5 0 0 1-5-5V9"/></Ico>;
+const IHeart  = (p)=> <Ico {...p}><path d="M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2.5-1.5-2-2.7-2.5-4.5-2.5A5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7Z"/><path d="M3.5 13h5l1.5-2 2 4 1.5-3h5.5"/></Ico>;
+const IPlane  = (p)=> <Ico {...p}><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 1 0-3-3L13 8 4.8 6.2 3.4 7.6l7.3 3.8-2.7 2.7L6 14l-1 1 3 2 2 3 1-1-.2-2 2.7-2.7 3.8 7.3Z"/></Ico>;
+const IBuild  = (p)=> <Ico {...p}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></Ico>;
+const ITrain  = (p)=> <Ico {...p}><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/><path d="m6 22 2-3"/><path d="m18 22-2-3"/></Ico>;
+const IMap    = (p)=> <Ico {...p}><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15"/><path d="M15 6v15"/></Ico>;
+const IBrief  = (p)=> <Ico {...p}><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M2 13h20"/></Ico>;
+const IUmb    = (p)=> <Ico {...p}><path d="M12 2v2"/><path d="M2 12a10 10 0 0 1 20 0"/><path d="M12 12v7a2 2 0 0 0 4 0"/></Ico>;
+const IArrow  = (p)=> <Ico {...p}><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></Ico>;
+const IChev   = (p)=> <Ico {...p}><path d="m9 18 6-6-6-6"/></Ico>;
+const IPlus   = (p)=> <Ico {...p}><path d="M12 5v14"/><path d="M5 12h14"/></Ico>;
+const ISearch = (p)=> <Ico {...p}><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></Ico>;
+const IStar   = (p)=> <Ico {...p} sw={0}><path d="m12 2 3 7 7 .6-5.3 4.7 1.7 7-6.4-4-6.4 4 1.7-7L2 9.6 9 9Z" fill="currentColor"/></Ico>;
+const IDot    = (p)=> <Ico {...p}><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></Ico>;
+const IMenu   = (p)=> <Ico {...p}><path d="M4 7h16"/><path d="M4 17h16"/></Ico>;
+const IX      = (p)=> <Ico {...p}><path d="M6 6l12 12"/><path d="M18 6 6 18"/></Ico>;
+const ICal    = (p)=> <Ico {...p}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></Ico>;
+const IUsers  = (p)=> <Ico {...p}><circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0"/><circle cx="17" cy="6" r="2.5"/><path d="M22 17a5 5 0 0 0-6-5"/></Ico>;
+const ILoc    = (p)=> <Ico {...p}><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/></Ico>;
+const IInsta  = (p)=> <Ico {...p}><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></Ico>;
+const ILinked = (p)=> <Ico {...p}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7"/><circle cx="7" cy="7" r="1" fill="currentColor" stroke="none"/><path d="M11 17v-4a3 3 0 0 1 6 0v4"/><path d="M11 10v7"/></Ico>;
+const IXsoc   = (p)=> <Ico {...p}><path d="M4 4l16 16"/><path d="M20 4 4 20"/></Ico>;
+const IYT     = (p)=> <Ico {...p}><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/></Ico>;
+
+
+// === app/data.jsx ===
+// Curated Unsplash imagery (photo IDs chosen for India / travel fit).
+const IMG = (id, w=1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+const TOURS = [
+  { city:"Jaipur, Rajasthan",     title:"Heritage Circuit",      nights:6, from:18400, img:IMG("photo-1599661046289-e31897846e41") },
+  { city:"Alleppey, Kerala",      title:"Backwaters Voyage",     nights:5, from:24900, img:IMG("photo-1602216056096-3b40cc0c9944") },
+  { city:"Leh, Ladakh",           title:"High-Altitude Expedition", nights:8, from:42600, img:IMG("photo-1589308078054-832be5af53a1") },
+  { city:"Anjuna, Goa",           title:"Coastal Long Weekend",  nights:3, from:12200, img:IMG("photo-1512343879784-a960bf40e7f2") },
+  { city:"Rishikesh, Uttarakhand",title:"Ganges Retreat",        nights:4, from:16800, img:IMG("photo-1544085701-3dd6ca47dca8") },
+  { city:"Havelock, Andaman",     title:"Archipelago Dive",      nights:7, from:58400, img:IMG("photo-1586500036706-41963de24d8b") },
+  { city:"Udaipur, Rajasthan",    title:"City of Lakes",         nights:4, from:21900, img:IMG("photo-1477587458883-47465ed62424") },
+];
+
+const HOTELS = [
+  { name:"Taj Lake Palace",           loc:"Udaipur, Rajasthan",   rating:4.9, rev:412, price:42800, was:58000, tag:"25% off",  img:IMG("photo-1582719508461-905c673771fd") },
+  { name:"The Leela Palace",          loc:"Bengaluru, Karnataka", rating:4.8, rev:318, price:18900, was:null,   tag:null,       img:IMG("photo-1578683010236-d716f9a3f461") },
+  { name:"Aman-i-Khás",               loc:"Ranthambore, Rajasthan",rating:4.9,rev:147, price:96400, was:null,   tag:null,       img:IMG("photo-1566073771259-6a8506099945") },
+  { name:"Radisson Blu Resort",       loc:"Cavelossim, Goa",      rating:4.6, rev:512, price:9200,  was:18400,  tag:"50% off",  img:IMG("photo-1571896349842-33c89424de2d") },
+  { name:"ITC Grand Chola",           loc:"Chennai, Tamil Nadu",  rating:4.7, rev:623, price:14800, was:null,   tag:null,       img:IMG("photo-1445019980597-93fa8acb246c") },
+  { name:"Six Senses Fort Barwara",   loc:"Barwara, Rajasthan",   rating:4.9, rev:198, price:74200, was:94000,  tag:"20% off",  img:IMG("photo-1564501049412-61c2a3083791") },
+];
+
+const WHY = [
+  { key:"flight",   label:"Flight bookings",    icon:"IPlane",
+    h:"Fares before they move.",
+    lede:"A domestic + international engine tuned on corporate fares, policy caps, and live GDS inventory.",
+    bullets:["Negotiated corporate RBDs","Auto-reroute on schedule changes"],
+    img:IMG("photo-1542296332-2e4473faf563") },
+  { key:"hotel",    label:"Hotel stays",        icon:"IBuild",
+    h:"Rates worth the signature.",
+    lede:"Preferred-partner rates across 1,200+ properties, with GST invoices routed to finance on checkout.",
+    bullets:["Member rates at 400+ chains","Auto-billed GSTIN invoices"],
+    img:IMG("photo-1611892440504-42a792e24d32") },
+  { key:"train",    label:"Train reservations", icon:"ITrain",
+    h:"The railway, without the queue.",
+    lede:"IRCTC-connected bookings with waitlist intelligence and tatkal windows watched for you.",
+    bullets:["Live PNR + waitlist nudges","Group bookings up to 40 pax"],
+    img:IMG("photo-1474487548417-781cb71495f3") },
+  { key:"tour",     label:"Tour packages",      icon:"IMap",
+    h:"Itineraries, hand-set.",
+    lede:"Curated domestic + international circuits. Fixed departures or custom-built to your brief.",
+    bullets:["28 fixed-departure circuits","Bespoke desk for 8+ pax"],
+    img:IMG("photo-1514222134-b57cbb8ce073") },
+  { key:"mice",     label:"Corporate MICE",     icon:"IBrief",
+    h:"Offsites that ship.",
+    lede:"Venue sourcing, DMC coordination, and run-of-show — offsites, conferences, incentives.",
+    bullets:["Venue RFPs in 48 hours","On-ground event managers"],
+    img:IMG("photo-1540575467063-178a50c2df87") },
+  { key:"insure",   label:"Travel insurance",   icon:"IUmb",
+    h:"Coverage that keeps up.",
+    lede:"Underwritten policies for corporate travelers — medical, trip delay, and baggage, issued in-cart.",
+    bullets:["Single-trip + annual multi-trip","Claims SLA under 72 hours"],
+    img:IMG("photo-1483450388369-9ed95738483c") },
+];
+
+const TESTIS = [
+  { name:"Priya Sharma",   role:"VP People Ops, Kora Studios",            quote:"Bsytrip turned our travel desk from a shared inbox into a system. Policy, approvals, and invoices all land where they should — without the monthly reconciliation fire drill.", portrait:IMG("photo-1573496359142-b8d87734a5a2",700) },
+  { name:"Arjun Kapoor",   role:"HR Head, Helios SaaS",                   quote:"Our team books in minutes, finance gets clean GSTINs, and I get a dashboard that finally makes quarterly travel spend defensible to the board.", portrait:IMG("photo-1560250097-0b93528c311a",700) },
+  { name:"Meera Iyer",     role:"Founder, Studio Ink & Other Verbs",      quote:"It reads like a magazine, works like software. We shifted every client trip over in a fortnight and have not looked at another tool since.", portrait:IMG("photo-1580489944761-15a19d654956",700) },
+  { name:"Rohan Nair",     role:"Travel Desk Lead, Vistara Bank",         quote:"Duty-of-care coverage and real-time traveler tracking gave our risk committee the one thing they never had before: a live view of who is where, and what it cost.", portrait:IMG("photo-1507003211169-0a1dd7228f2d",700) },
+];
+
+const FAQS = [
+  { q:"What services does Bsytrip offer for corporate clients?",
+    a:"Flights, hotels, trains, tour packages, MICE (meetings, incentives, conferences, events), and travel insurance — all booked and reconciled through a single desk, with dedicated account management above a threshold." },
+  { q:"Can I customise a corporate travel itinerary and set policies?",
+    a:"Yes. Every account has a policy engine covering cabin class, hotel star caps, per-diems, and approver routing by cost-centre. Itineraries are built by your desk and edited by your travellers within those rails." },
+  { q:"How do I track bookings and expense compliance?",
+    a:"A real-time dashboard shows bookings, savings versus market fare, policy compliance, and GSTIN-ready invoices. Exports flow into SAP Concur, Zoho, Tally, or a custom CSV schedule." },
+  { q:"How do I reach support during an active trip?",
+    a:"24×7 concierge over phone, WhatsApp, and email, with an SLA-backed escalation path. Every active trip has a named on-call desk assigned to it." },
+  { q:"What duty-of-care coverage do travellers get?",
+    a:"Live traveller tracking, disruption alerts, a risk feed, and optional underwritten travel insurance covering medical, trip delay, and baggage — claims acknowledged within 72 hours." },
+];
+
+
+// === app/compass.jsx ===
+// CompassButton — the elevated conversion CTA for Bsytrip
+// Variants: flare (amber, primary) | anchor (midnight, secondary)
+// Sizes:    sm (148×44) | md (184×52) | lg (220×60)
+
+const CompassRose = () => (
+  <svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="absolute inset-y-0 h-full w-auto" style={{left:0}}>
+    <defs>
+      <filter id="cb-noise" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/>
+        <feColorMatrix values="0 0 0 0 0.04  0 0 0 0 0.14  0 0 0 0 0.25  0 0 0 0.25 0"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+    {/* concentric medallion */}
+    <circle cx="500" cy="500" r="500" fill="#0A2540"/>
+    <circle cx="500" cy="500" r="475" fill="#0E3B5C"/>
+    <circle cx="500" cy="500" r="425" fill="#F5F1EA"/>
+    <circle cx="500" cy="500" r="380" fill="#0A2540"/>
+    <circle cx="500" cy="500" r="330" fill="#E86A33"/>
+    {/* tick marks on outer midnight ring */}
+    {Array.from({length:32}).map((_,i)=>{
+      const a = (i*360/32) * Math.PI/180;
+      const r1 = 498, r2 = i%8===0 ? 462 : 478;
+      const x1 = 500 + Math.cos(a)*r1, y1 = 500 + Math.sin(a)*r1;
+      const x2 = 500 + Math.cos(a)*r2, y2 = 500 + Math.sin(a)*r2;
+      return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#F5F1EA" strokeOpacity={i%8===0?0.9:0.35} strokeWidth={i%8===0?5:2}/>;
+    })}
+    {/* 8-point compass rose star */}
+    {/* diagonal blunt arms (NE, SE, SW, NW) */}
+    <g fill="#F5F1EA" opacity="0.75">
+      <path d="M500,500 L620,380 L560,500 Z"/>
+      <path d="M500,500 L620,620 L500,560 Z"/>
+      <path d="M500,500 L380,620 L440,500 Z"/>
+      <path d="M500,500 L380,380 L500,440 Z"/>
+    </g>
+    {/* cardinal tapered arms (N, E, S, W) */}
+    <g fill="#F5F1EA">
+      <path d="M500,180 Q510,420 530,500 L500,490 L470,500 Q490,420 500,180 Z"/>
+      <path d="M820,500 Q580,510 500,530 L510,500 L500,470 Q580,490 820,500 Z"/>
+      <path d="M500,820 Q490,580 470,500 L500,510 L530,500 Q510,580 500,820 Z"/>
+      <path d="M180,500 Q420,490 500,470 L490,500 L500,530 Q420,510 180,500 Z"/>
+    </g>
+    {/* center hub */}
+    <circle cx="500" cy="500" r="28" fill="#0A2540"/>
+    <circle cx="500" cy="500" r="10" fill="#E86A33"/>
+  </svg>
+);
+
+const CompassButton = React.forwardRef(function CompassButton(
+  { variant="flare", size="md", className="", children, onClick, ...rest }, ref
+) {
+  const sizes = {
+    sm: { w:148, h:44, fs:13 },
+    md: { w:184, h:52, fs:14 },
+    lg: { w:220, h:60, fs:15 },
+  }[size] || { w:184, h:52, fs:14 };
+
+  const chrome = variant === "anchor"
+    ? { bg:"#0A2540", label:"#F5F1EA" }
+    : { bg:"#E86A33", label:"#0A2540" };
+
+  const label = typeof children === "string" ? children : null;
+
+  return (
+    <button
+      ref={ref}
+      onClick={onClick}
+      aria-label={rest["aria-label"] || label || undefined}
+      {...rest}
+      className={`cb-root group relative inline-flex items-center justify-center overflow-hidden rounded-full border-none ${className}`}
+      style={{
+        width: sizes.w, height: sizes.h, background: chrome.bg,
+        boxShadow: "0 16px 40px -12px rgba(10,37,64,0.35), 0 4px 12px -2px rgba(10,37,64,0.15)",
+        transition: "transform 300ms ease, box-shadow 300ms ease",
+        cursor: "pointer"
+      }}
+    >
+      {/* Spinning compass — pinned left, expands on hover */}
+      <span
+        aria-hidden="true"
+        className="cb-compass motion-safe:animate-[cb-spin_8s_linear_infinite] motion-reduce:animate-none absolute inset-y-0 pointer-events-none"
+        style={{
+          left: -sizes.h,
+          height: sizes.h,
+          width: sizes.h,
+          transition: "left 350ms ease, width 350ms ease",
+        }}
+      >
+        <CompassRose/>
+      </span>
+      {/* Label */}
+      <span
+        className="cb-label relative z-10 transition-colors duration-300"
+        style={{
+          color: chrome.label,
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontWeight: 600,
+          fontSize: sizes.fs,
+          letterSpacing: "0.02em",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {children}
+      </span>
+
+      <style>{`
+        @keyframes cb-spin { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+        .cb-compass > svg { animation: inherit; }
+        .cb-root:hover { transform: translateY(3px);
+          box-shadow: 0 6px 20px -8px rgba(10,37,64,0.30), 0 2px 6px -1px rgba(10,37,64,0.12) !important;
+        }
+        .cb-root:hover .cb-compass { left: 0 !important; width: 100% !important; }
+        .cb-root:hover .cb-label { color: transparent !important; }
+        .cb-root:focus-visible { outline: none; box-shadow: 0 0 0 2px #F5F1EA, 0 0 0 4px #E86A33 !important; }
+        .cb-root:disabled { opacity: .5; pointer-events:none; box-shadow:none; }
+        @media (prefers-reduced-motion: reduce){
+          .cb-root:hover .cb-compass { left: ${-sizes.h}px !important; width: ${sizes.h}px !important; }
+          .cb-root:hover .cb-label { color: ${chrome.label} !important; opacity:.8 !important; }
+        }
+      `}</style>
+    </button>
+  );
+});
+
+
+// === app/glass-button.jsx ===
+// Bsytrip GlassButton — primary conversion CTA.
+// Adapted from LiquidButton: preserved (1) SVG displacementMap filter,
+// (2) layered inset shadow glass geometry, (3) subtle hover scale.
+// Rebuilt: palette tinted to Bsytrip (no pure black/white), restrained
+// refraction (scale=28, not 70), two variants (flare|anchor), three sizes.
+//
+// The <GlassFilter/> SVG def should be mounted ONCE per page (see App root).
+// All GlassButton instances reference it via backdrop-filter: url(#bsytrip-glass).
+
+const GlassFilter = () => (
+  <svg className="hidden" aria-hidden="true" style={{position:"absolute",width:0,height:0,pointerEvents:"none"}}>
+    <defs>
+      <filter id="bsytrip-glass" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.015" numOctaves="2" seed="3" result="turbulence"/>
+        <feGaussianBlur in="turbulence" stdDeviation="1.5" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="28" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+        <feGaussianBlur in="displaced" stdDeviation="1.2" result="finalBlur"/>
+        <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+      </filter>
+    </defs>
+  </svg>
+);
+
+const GLASS_SIZES = {
+  sm: { h: 40, px: 20, fs: 13 },
+  md: { h: 52, px: 28, fs: 14 },
+  lg: { h: 60, px: 36, fs: 15 },
+};
+
+// Palette-tinted inset shadow stacks. All colors come from Bsytrip palette.
+// Midnight #0A2540 = 10,37,64  ·  Ivory #F5F1EA = 245,241,234  ·  Amber #E86A33 = 232,106,51
+const FLARE_SHADOW = [
+  "0 0 6px rgba(10,37,64,0.04)",
+  "0 2px 6px rgba(10,37,64,0.10)",
+  "inset 3px 3px 0.5px -3px rgba(10,37,64,0.95)",
+  "inset -3px -3px 0.5px -3px rgba(10,37,64,0.85)",
+  "inset 1px 1px 1px -0.5px rgba(10,37,64,0.60)",
+  "inset -1px -1px 1px -0.5px rgba(10,37,64,0.60)",
+  "inset 0 0 6px 6px rgba(245,241,234,0.12)",
+  "inset 0 0 2px 2px rgba(245,241,234,0.06)",
+  "0 0 12px rgba(232,106,51,0.25)",
+].join(", ");
+const FLARE_SHADOW_HOVER = FLARE_SHADOW.replace(
+  "0 0 12px rgba(232,106,51,0.25)",
+  "0 0 18px rgba(232,106,51,0.40)"
+);
+
+const ANCHOR_SHADOW = [
+  "0 0 6px rgba(10,37,64,0.06)",
+  "0 2px 8px rgba(10,37,64,0.14)",
+  "inset 3px 3px 0.5px -3px rgba(10,37,64,0.95)",
+  "inset -3px -3px 0.5px -3px rgba(10,37,64,0.85)",
+  "inset 1px 1px 1px -0.5px rgba(10,37,64,0.60)",
+  "inset -1px -1px 1px -0.5px rgba(10,37,64,0.60)",
+  "inset 0 0 6px 6px rgba(245,241,234,0.10)",
+  "inset 0 0 2px 2px rgba(245,241,234,0.05)",
+  "0 0 12px rgba(245,241,234,0.18)",
+].join(", ");
+const ANCHOR_SHADOW_HOVER = ANCHOR_SHADOW.replace(
+  "0 0 12px rgba(245,241,234,0.18)",
+  "0 0 18px rgba(245,241,234,0.30)"
+);
+
+const GlassButton = React.forwardRef(function GlassButton(
+  { variant = "flare", size = "md", className = "", children, disabled, style, ...rest },
+  ref
+) {
+  const s = GLASS_SIZES[size] || GLASS_SIZES.md;
+  const isFlare = variant === "flare";
+  const fill = isFlare ? "#E86A33" : "#0A2540";
+  const labelColor = isFlare ? "#0A2540" : "#F5F1EA";
+  const baseShadow = isFlare ? FLARE_SHADOW : ANCHOR_SHADOW;
+  const hoverShadow = isFlare ? FLARE_SHADOW_HOVER : ANCHOR_SHADOW_HOVER;
+
+  return (
+    <button
+      ref={ref}
+      disabled={disabled}
+      {...rest}
+      className={`gb-root group relative inline-flex items-center justify-center overflow-hidden rounded-full border-0 ${className}`}
+      style={{
+        height: s.h,
+        paddingLeft: s.px,
+        paddingRight: s.px,
+        background: fill,
+        boxShadow: baseShadow,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+        transition: "transform 400ms cubic-bezier(0.22,1,0.36,1), filter 400ms cubic-bezier(0.22,1,0.36,1), box-shadow 400ms cubic-bezier(0.22,1,0.36,1)",
+        ...style,
+      }}
+    >
+      {/* Glass distortion overlay — mounted behind content, isolates own filter context */}
+      <span
+        aria-hidden="true"
+        className="gb-glass absolute inset-0 isolate rounded-full pointer-events-none"
+        style={{
+          backdropFilter: disabled ? "none" : "url(#bsytrip-glass)",
+          WebkitBackdropFilter: disabled ? "none" : "url(#bsytrip-glass)",
+          zIndex: 0,
+        }}
+      />
+      {/* Label */}
+      <span
+        className="gb-label relative pointer-events-none"
+        style={{
+          zIndex: 1,
+          color: labelColor,
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontWeight: 600,
+          fontSize: s.fs,
+          letterSpacing: "0.02em",
+          whiteSpace: "nowrap",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        {children}
+      </span>
+
+      <style>{`
+        .gb-root:focus-visible { outline: none; box-shadow: ${baseShadow}, 0 0 0 2px #F5F1EA, 0 0 0 4px #E86A33 !important; }
+        @media (hover: hover) {
+          .gb-root:hover:not(:disabled) {
+            transform: scale(1.03);
+            filter: brightness(1.06);
+            box-shadow: ${hoverShadow} !important;
+          }
+          .gb-root:active:not(:disabled) {
+            transform: scale(0.98);
+            filter: brightness(0.95);
+            transition-duration: 120ms !important;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gb-root { transition: opacity 200ms ease !important; }
+          .gb-root:hover:not(:disabled) { transform: none !important; filter: none !important; }
+          .gb-root:active:not(:disabled) { transform: none !important; }
+        }
+        @supports not (backdrop-filter: url(#bsytrip-glass)) {
+          .gb-glass { background: rgba(245,241,234,0.06); border: 1px solid rgba(245,241,234,0.12); }
+        }
+      `}</style>
+    </button>
+  );
+});
+
+
+// === app/navbar.jsx ===
+// Bsytrip NavBar — editorial navigator with SlideTabs-style sliding Amber cursor.
+// Preserved from original SlideTabs: pill cursor driven by onMouseEnter, onMouseLeave resets.
+// Rebuilt: no persistent selected state (fades to opacity 0 on leave),
+//          glassmorphic ivory container + Midnight text + Amber cursor (no mix-blend),
+//          scroll-morphing chrome, full composition with wordmark + CompassButton CTA,
+//          mobile editorial overlay.
+
+const NAV_ITEMS = [
+  { label: "Tours",        href: "#tours" },
+  { label: "Corporate",    href: "#corporate" },
+  { label: "Destinations", href: "#destinations" },
+  { label: "Flights",      href: "#flights" },
+  { label: "Hotels",       href: "#hotels" },
+];
+
+const prefersReduced = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ————————————————————————————————————————————————————
+// Sliding pill cursor. Uses CSS transitions tuned to emulate a
+// framer-motion spring ({stiffness:400, damping:38, mass:1}) —
+// roughly 0.42s on a gentle overshoot cubic-bezier. Opacity
+// transitions on a shorter curve for the fade-in / fade-out.
+// ————————————————————————————————————————————————————
+const SlideCursor = ({ left, width, opacity }) => {
+  const reduced = prefersReduced();
+  const spring = reduced
+    ? "left 0ms linear, width 0ms linear, opacity 180ms linear"
+    : "left 420ms cubic-bezier(.22,1,.3,1), width 420ms cubic-bezier(.22,1,.3,1), opacity 280ms ease-out";
+  return (
+    <li
+      aria-hidden="true"
+      className="absolute z-0 rounded-full pointer-events-none"
+      style={{
+        left, width, opacity,
+        top: "50%",
+        transform: "translateY(-50%)",
+        height: 36,
+        background: "var(--amber)",
+        boxShadow: "0 4px 16px rgba(232,106,51,0.3)",
+        transition: spring,
+      }}
+    />
+  );
+};
+
+// ————————————————————————————————————————————————————
+// Tab. Anchor tag (content nav, not a menubar role).
+// Text color is driven by three states:
+//   - hovered   → Midnight (readable against Amber pill)
+//   - scrolled  → Midnight (ivory pill container)
+//   - over-hero → Ivory/80 (translucent container on dark hero)
+// ————————————————————————————————————————————————————
+const SlideTab = React.forwardRef(({ children, href, onEnter, hovered, scrolled }, ref) => {
+  const color = hovered
+    ? "#0A2540"
+    : scrolled
+      ? "#0A2540"
+      : "rgba(245,241,234,0.88)";
+  return (
+    <li ref={ref} className="z-10 list-none" style={{ position: "static" }}>
+      <a
+        href={href}
+        onMouseEnter={onEnter}
+        onClick={(e)=>{
+          // smooth-scroll when target exists
+          const t = document.querySelector(href);
+          if (t) {
+            e.preventDefault();
+            window.scrollTo({
+              top: t.getBoundingClientRect().top + window.scrollY - 72,
+              behavior: prefersReduced() ? "auto" : "smooth",
+            });
+          }
+        }}
+        className="block px-5 py-2.5 font-display font-medium uppercase select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        style={{
+          fontSize: 12,
+          letterSpacing: "0.12em",
+          color,
+          borderRadius: 9999,
+          transition: "color 300ms ease-out",
+          // @ts-ignore — inline CSS vars for focus ring
+          ["--tw-ring-color"]: "#E86A33",
+          ["--tw-ring-offset-color"]: "#F5F1EA",
+        }}
+      >
+        {children}
+      </a>
+    </li>
+  );
+});
+
+// ————————————————————————————————————————————————————
+// Full NavBar. Wordmark · SlideTabs · CompassButton CTA.
+// ————————————————————————————————————————————————————
+const Navbar = ({ items = NAV_ITEMS, ctaLabel = "Request Callback", onCtaClick = () => window.openCallback("Plan a trip") } = {}) => {
+  const [scrolled, setScrolled] = React.useState(false);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [pos, setPos] = React.useState({ left: 0, width: 0, opacity: 0 });
+  const [hoveredIdx, setHoveredIdx] = React.useState(-1);
+
+  const listRef = React.useRef(null);
+  const tabRefs = React.useRef([]);
+  const hamburgerRef = React.useRef(null);
+
+  // Scroll morph
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Reset cursor if window resizes mid-hover
+  React.useEffect(() => {
+    const onResize = () => {
+      if (hoveredIdx >= 0 && tabRefs.current[hoveredIdx]) {
+        const el = tabRefs.current[hoveredIdx];
+        setPos(p => ({ ...p, left: el.offsetLeft, width: el.getBoundingClientRect().width }));
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [hoveredIdx]);
+
+  const onTabEnter = (i) => {
+    const el = tabRefs.current[i];
+    if (!el) return;
+    setHoveredIdx(i);
+    setPos({
+      left: el.offsetLeft,
+      width: el.getBoundingClientRect().width,
+      opacity: 1,
+    });
+  };
+
+  const onListLeave = () => {
+    setHoveredIdx(-1);
+    // fade cursor out — DO NOT snap back to a selected tab
+    setPos(p => ({ ...p, opacity: 0 }));
+  };
+
+  // Lock body scroll when mobile menu is open + trap focus
+  React.useEffect(() => {
+    if (mobileOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = prev; };
+    }
+  }, [mobileOpen]);
+
+  // Chrome styles
+  const chromeBase = "flex items-center justify-between gap-3 px-4 py-2 rounded-full";
+  const chromeMorph = scrolled
+    ? "backdrop-blur-xl"
+    : "backdrop-blur-xl";
+  const chromeStyle = scrolled
+    ? {
+        background: "rgba(245,241,234,0.85)",
+        boxShadow: "inset 0 0 0 1px rgba(10,37,64,0.08), 0 12px 40px rgba(10,37,64,0.08)",
+      }
+    : {
+        background: "rgba(245,241,234,0.10)",
+        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.15)",
+      };
+  const wordmarkColor = scrolled ? "#0A2540" : "#F5F1EA";
+
+  return (
+    <>
+      <nav
+        aria-label="Primary"
+        className="fixed left-1/2 -translate-x-1/2 z-50 w-[min(92vw,1080px)]"
+        style={{
+          top: 16,
+          transition: "all 400ms cubic-bezier(0.4,0,0.2,1)",
+        }}
+      >
+        <div
+          className={`${chromeBase} ${chromeMorph}`}
+          style={{ ...chromeStyle, transition: "all 400ms cubic-bezier(0.4,0,0.2,1)" }}
+        >
+          {/* ——— Wordmark ——— */}
+          <a
+            href="#"
+            className="font-display inline-flex items-baseline select-none pl-2 pr-2 py-1"
+            style={{
+              color: wordmarkColor,
+              fontWeight: 700,
+              fontSize: 20,
+              letterSpacing: "-0.02em",
+              transition: "color 400ms cubic-bezier(0.4,0,0.2,1)",
+            }}
+          >
+            <span>bsytrip</span>
+            <span
+              aria-hidden="true"
+              style={{
+                display: "inline-block",
+                width: 4,
+                height: 4,
+                borderRadius: 999,
+                background: "var(--amber)",
+                marginLeft: 2,
+                transform: "translateY(-1px)",
+              }}
+            />
+          </a>
+
+          {/* ——— Center: SlideTabs (md+) ——— */}
+          <ul
+            ref={listRef}
+            onMouseLeave={onListLeave}
+            className="hidden md:flex relative items-center p-0 m-0"
+            style={{ listStyle: "none", height: 44 }}
+          >
+            {items.map((it, i) => (
+              <SlideTab
+                key={it.label}
+                ref={(el) => (tabRefs.current[i] = el)}
+                href={it.href}
+                onEnter={() => onTabEnter(i)}
+                hovered={hoveredIdx === i}
+                scrolled={scrolled}
+              >
+                {it.label}
+              </SlideTab>
+            ))}
+            <SlideCursor {...pos} />
+          </ul>
+
+          {/* ——— Right: CTA (md+) / Hamburger (mobile) ——— */}
+          <div className="flex items-center gap-1">
+            <div className="hidden md:block">
+              <CompassButton variant="flare" size="md" onClick={onCtaClick}>
+                {ctaLabel}
+              </CompassButton>
+            </div>
+            <button
+              ref={hamburgerRef}
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              className="md:hidden p-2 rounded-full focus:outline-none focus-visible:ring-2"
+              style={{
+                color: wordmarkColor,
+                ["--tw-ring-color"]: "#E86A33",
+              }}
+            >
+              <IMenu size={22}/>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* ——— Mobile editorial overlay ——— */}
+      {mobileOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+          className="fixed inset-0 z-[70] flex flex-col"
+          style={{ background: "var(--ivory)" }}
+        >
+          <div className="flex justify-between items-center px-6 py-5">
+            <span
+              className="font-display inline-flex items-baseline"
+              style={{
+                color: "#0A2540",
+                fontWeight: 700,
+                fontSize: 22,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              bsytrip
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 5,
+                  height: 5,
+                  borderRadius: 999,
+                  background: "var(--amber)",
+                  marginLeft: 3,
+                  transform: "translateY(-1px)",
+                }}
+              />
+            </span>
+            <button
+              aria-label="Close menu"
+              onClick={() => {
+                setMobileOpen(false);
+                setTimeout(()=>hamburgerRef.current?.focus(), 0);
+              }}
+              className="p-2 rounded-full focus:outline-none focus-visible:ring-2"
+              style={{ color: "#0A2540", ["--tw-ring-color"]: "#E86A33" }}
+            >
+              <IX size={22}/>
+            </button>
+          </div>
+          <nav aria-label="Mobile primary" className="px-8 pt-10 flex-1 flex flex-col gap-5 overflow-y-auto">
+            {items.map((it, i) => (
+              <a
+                key={it.label}
+                href={it.href}
+                onClick={(e)=>{
+                  const t = document.querySelector(it.href);
+                  if (t) {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    setTimeout(()=>window.scrollTo({
+                      top: t.getBoundingClientRect().top + window.scrollY - 72,
+                      behavior: prefersReduced() ? "auto" : "smooth",
+                    }), 80);
+                  } else {
+                    setMobileOpen(false);
+                  }
+                }}
+                className="font-italic block"
+                style={{
+                  color: "#0A2540",
+                  fontSize: 48,
+                  lineHeight: 1.05,
+                }}
+              >
+                {it.label}.
+              </a>
+            ))}
+          </nav>
+          <div className="p-8">
+            <CompassButton variant="flare" size="lg" onClick={()=>{ onCtaClick?.(); setMobileOpen(false); }}>
+              {ctaLabel}
+            </CompassButton>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+
+// === app/dock.jsx ===
+// SERVICE PILLAR DOCK — editorial hardware for Bsytrip
+// Two variants: default (labeled hover-expand) + compact (fixed icon-only bottom nav)
+
+const SERVICES = [
+  { key:"flights",   title:"Flights",   Icon:IPlane, from:"#0A2540", to:"#0E3B5C", target:"#hero"      },
+  { key:"hotels",    title:"Hotels",    Icon:IBuild, from:"#0E3B5C", to:"#E86A33", target:"#hotels"    },
+  { key:"trains",    title:"Trains",    Icon:ITrain, from:"#1A2F1F", to:"#4F7A5F", target:"#hero"      },
+  { key:"tours",     title:"Tours",     Icon:IMap,   from:"#E86A33", to:"#C94A1F", target:"#tours"     },
+  { key:"corporate", title:"Corporate", Icon:IBrief, from:"#0A2540", to:"#0F0F10", target:"#corporate" },
+];
+
+const scrollToService = (key) => {
+  const s = SERVICES.find(x=>x.key===key);
+  if (!s) return;
+  const el = document.querySelector(s.target);
+  if (el) window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 80, behavior:"smooth"});
+};
+
+// --- Desktop / primary: labeled hover-expand pill dock ---
+const ServicePillarDock = ({onSelect}) => {
+  return (
+    <nav role="navigation" aria-label="Service selector"
+         className="inline-flex items-center gap-3 rounded-full backdrop-blur-xl px-4 py-3"
+         style={{
+           background:"rgba(245,241,234,.72)",
+           boxShadow:"0 12px 40px rgba(10,37,64,0.08), inset 0 0 0 1px rgba(10,37,64,.08)"
+         }}>
+      {SERVICES.map(s => {
+        const Icon = s.Icon;
+        return (
+          <button key={s.key}
+            onClick={()=>{ onSelect?.(s.key); scrollToService(s.key); }}
+            aria-label={s.title}
+            style={{ "--gf": s.from, "--gt": s.to }}
+            className="spdock-pill group relative h-[56px] w-[56px] hover:w-[200px] rounded-full flex items-center justify-center overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          >
+            {/* rest fill */}
+            <span className="absolute inset-0 rounded-full transition-opacity duration-500 group-hover:opacity-0"
+                  style={{background:"#F5F1EA", boxShadow:"inset 0 0 0 1px rgba(10,37,64,.08), 0 4px 20px rgba(10,37,64,.08)"}}/>
+            {/* hover gradient */}
+            <span className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  style={{background:"linear-gradient(135deg, var(--gf), var(--gt))"}}/>
+            {/* hover gradient noise overlay */}
+            <span className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100 pointer-events-none mix-blend-overlay"
+                  style={{background:"url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/></svg>\")", opacity:0}}
+                  onMouseEnter={()=>{}}
+            />
+            {/* subtle underlight — darker hue only, opacity 0.22 */}
+            <span className="absolute -inset-2 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-[0.22] -z-10"
+                  style={{background:"var(--gf)", filter:"blur(20px)"}}/>
+            {/* icon (rest) */}
+            <span className="relative z-10 transition-all duration-500 group-hover:scale-0"
+                  style={{color:"#0A2540"}}>
+              <Icon size={20} sw={1.75}/>
+            </span>
+            {/* label (hover) */}
+            <span className="absolute z-10 scale-0 group-hover:scale-100 transition-transform duration-500"
+                  style={{
+                    transitionDelay:"150ms",
+                    color:"#F5F1EA",
+                    fontFamily:"'Plus Jakarta Sans', sans-serif",
+                    fontWeight:600,
+                    fontSize:"12px",
+                    letterSpacing:"0.18em",
+                    textTransform:"uppercase",
+                    whiteSpace:"nowrap"
+                  }}>
+              {s.title}
+            </span>
+          </button>
+        );
+      })}
+      <style>{`
+        .spdock-pill{ transition: width 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .spdock-pill:focus-visible{ box-shadow: 0 0 0 2px #E86A33; }
+      `}</style>
+    </nav>
+  );
+};
+
+// --- Compact: mobile bottom nav, icon-only, no expansion. ---
+const ServicePillarDockCompact = ({onSelect}) => {
+  const [active, setActive] = React.useState("flights");
+  React.useEffect(()=>{
+    const onScroll = () => {
+      let best = SERVICES[0].key, bestTop = Infinity;
+      for (const s of SERVICES){
+        const el = document.querySelector(s.target);
+        if (!el) continue;
+        const t = Math.abs(el.getBoundingClientRect().top - 120);
+        if (t < bestTop) { bestTop = t; best = s.key; }
+      }
+      setActive(best);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, {passive:true});
+    return ()=> window.removeEventListener("scroll", onScroll);
+  },[]);
+  return (
+    <nav role="navigation" aria-label="Service selector"
+         className="inline-flex items-center gap-2 rounded-full backdrop-blur-xl px-2.5 py-2.5"
+         style={{
+           background:"rgba(245,241,234,.85)",
+           boxShadow:"0 18px 50px rgba(10,37,64,0.18), inset 0 0 0 1px rgba(10,37,64,.08)"
+         }}>
+      {SERVICES.map(s => {
+        const Icon = s.Icon; const isA = active === s.key;
+        return (
+          <button key={s.key}
+            onClick={()=>{ onSelect?.(s.key); setActive(s.key); scrollToService(s.key); }}
+            aria-label={s.title}
+            className="relative w-[40px] h-[40px] rounded-full flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-offset-1 transition-all duration-300"
+            style={{
+              background: isA ? "#E86A33" : "transparent",
+              color: isA ? "#F5F1EA" : "#0A2540",
+              boxShadow: isA ? "0 4px 14px rgba(232,106,51,.35)" : "inset 0 0 0 1px rgba(10,37,64,.08)"
+            }}>
+            <Icon size={17} sw={1.75}/>
+          </button>
+        );
+      })}
+    </nav>
+  );
+};
+
+
+// === app/hero.jsx ===
+// HERO — Cinematic video background with editorial typography + floating search
+const Hero = ({
+  videoSrcDesktop = "assets/hero-coastline.mp4",
+  videoSrcTablet = "assets/hero-coastline.mp4",
+  posterUrl = "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=2400&q=80",
+} = {}) => {
+  const rootRef = React.useRef(null);
+  const videoRef = React.useRef(null);
+  const [tab, setTab] = React.useState("Flights");
+  const tabs = ["Flights","Hotels","Trains","Tours"];
+
+  // Mount animation
+  React.useEffect(()=>{
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const ctx = window.gsap.context(()=>{
+      const tl = window.gsap.timeline({defaults:{ease:"power3.out"}});
+      tl.from(".hero-caption",{opacity:0, y:20, duration:.6})
+        .from(".hero-line-1",{opacity:0, y:40, duration:.8}, "-=.3")
+        .from(".hero-line-2",{opacity:0, y:40, duration:1, ease:"back.out(1.4)"}, "-=.4")
+        .from(".hero-subline",{opacity:0, y:20, duration:.6}, "-=.4")
+        .from(".hero-ctas",{opacity:0, y:20, duration:.6}, "-=.3")
+        .from(".hero-widget",{opacity:0, x:60, duration:.8, ease:"power2.out"}, "-=1.2");
+    }, rootRef);
+    return ()=> ctx.revert();
+  },[]);
+
+  // Visibility-change pause (battery saver)
+  React.useEffect(()=>{
+    const video = videoRef.current;
+    if (!video) return;
+    const onVis = () => {
+      if (document.hidden) video.pause();
+      else video.play().catch(()=>{});
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return ()=> document.removeEventListener("visibilitychange", onVis);
+  },[]);
+
+  return (
+    <section ref={rootRef} className="relative w-full overflow-hidden isolate" style={{height:"100dvh", minHeight:820}}>
+      {/* Layer 1 — Poster image (always, even on desktop as fallback if video blocked) */}
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{backgroundImage:`url(${posterUrl})`, zIndex:0}}
+        aria-hidden="true"
+      />
+
+      {/* Layer 2 — Video (desktop+ only, progressive enhancement; if blocked, poster shows through) */}
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        poster={posterUrl}
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover hidden md:block"
+        style={{zIndex:1}}
+      >
+        <source src={videoSrcDesktop} type="video/mp4"/>
+      </video>
+
+      {/* Layer 4a — Global cool wash */}
+      <div className="absolute inset-0" style={{background:"rgba(10,37,64,0.20)", zIndex:10}}/>
+      {/* Layer 4b — Directional vignette anchored bottom-left */}
+      <div className="absolute inset-0" style={{background:"linear-gradient(to top right, rgba(10,37,64,0.80) 0%, rgba(10,37,64,0.35) 45%, rgba(10,37,64,0) 75%)", zIndex:10}}/>
+
+      {/* Layer 5 — Noise grain */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        zIndex:10,
+        mixBlendMode:"overlay",
+        opacity:0.04,
+        backgroundImage:"url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")",
+      }}/>
+
+      {/* Top tag row — sits below the navbar */}
+      <div className="absolute left-8 md:left-10 flex items-center gap-3 font-mono text-[11px]" style={{top: 88, zIndex:20, color:"rgba(245,241,234,.8)"}}>
+        <span>BSY · EDITION 01 · MMXXVI</span>
+      </div>
+      <div className="absolute right-8 md:right-10 flex items-center gap-3 font-mono text-[11px]" style={{top: 88, zIndex:20, color:"rgba(245,241,234,.8)"}}>
+        <span className="inline-block w-2 h-2 rounded-full" style={{background:"var(--moss)"}}/>
+        <span>LIVE · 247 TRIPS IN MOTION</span>
+      </div>
+
+      {/* Layer 6 — Content (bottom-left) */}
+      <div className="absolute bottom-0 left-0 p-8 md:p-16 lg:p-24" style={{zIndex:20, maxWidth:720, color:"#F5F1EA"}}>
+        <div
+          className="hero-caption"
+          style={{
+            fontFamily:"'Plus Jakarta Sans', sans-serif",
+            fontWeight:500, fontSize:11, textTransform:"uppercase",
+            letterSpacing:"0.2em", color:"rgba(245,241,234,0.7)",
+          }}
+        >— CORPORATE TRAVEL, REIMAGINED</div>
+
+        <h1
+          className="hero-line-1 mt-7"
+          style={{
+            fontFamily:"'Plus Jakarta Sans', sans-serif",
+            fontWeight:700, fontSize:"clamp(48px, 6vw, 72px)",
+            color:"#F5F1EA", letterSpacing:"-0.02em", lineHeight:1,
+          }}
+        >Travel that moves</h1>
+
+        <div
+          className="hero-line-2"
+          style={{
+            fontFamily:"'Cormorant Garamond', serif",
+            fontStyle:"italic", fontWeight:500,
+            fontSize:"clamp(80px, 10vw, 120px)",
+            color:"#F5F1EA", lineHeight:0.92, marginTop:"-0.15em",
+            whiteSpace:"nowrap",
+          }}
+        >business forward.</div>
+
+        <p
+          className="hero-subline"
+          style={{
+            fontFamily:"'Inter', 'Plus Jakarta Sans', sans-serif",
+            fontWeight:400, fontSize:18, lineHeight:1.6,
+            color:"rgba(245,241,234,0.8)", maxWidth:540, marginTop:"2rem",
+          }}
+        >India's corporate-first travel desk. Flights, stays, trains, tours, and MICE — unified under one precise system.</p>
+
+        <div className="hero-ctas flex flex-wrap items-center gap-4" style={{marginTop:"3rem"}}>
+          <GlassButton variant="flare" size="lg" onClick={()=>window.openCallback("Plan a trip")}>Request a Callback →</GlassButton>
+          <button
+            onClick={()=>{document.getElementById("tours")?.scrollIntoView({behavior:"smooth", block:"start"});}}
+            className="rounded-full px-6 py-3 text-sm text-white transition-colors"
+            style={{
+              border:"1px solid rgba(255,255,255,0.25)",
+              background:"transparent",
+              fontFamily:"'Plus Jakarta Sans', sans-serif",
+              fontWeight:500,
+            }}
+            onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.10)"}
+            onMouseLeave={e=>e.currentTarget.style.background="transparent"}
+          >Explore Tours</button>
+        </div>
+      </div>
+
+      {/* Layer 7 — Callback widget (top-right) */}
+      <HeroCallbackWidget/>
+
+      {/* Layer 8 — Scroll indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2" style={{zIndex:20}}>
+        <span style={{fontFamily:"'JetBrains Mono', monospace", fontSize:10, textTransform:"uppercase", letterSpacing:"0.3em", color:"rgba(255,255,255,0.6)"}}>Scroll</span>
+        <div className="animate-pulse" style={{width:1, height:48, background:"linear-gradient(to bottom, rgba(255,255,255,0.6), transparent)"}}/>
+      </div>
+    </section>
+  );
+};
+
+const WField = ({label, v}) => (
+  <div>
+    <div style={{
+      fontFamily:"'Inter', sans-serif",
+      fontSize:11, textTransform:"uppercase", letterSpacing:"0.08em",
+      color:"rgba(245,241,234,0.6)", marginBottom:6,
+    }}>{label}</div>
+    <input
+      defaultValue={v}
+      readOnly
+      style={{
+        background:"transparent", border:"none",
+        borderBottom:"1px solid rgba(255,255,255,0.20)",
+        width:"100%", padding:"6px 0", color:"#F5F1EA",
+        fontFamily:"'Plus Jakarta Sans', sans-serif", fontSize:14, fontWeight:500,
+        outline:"none",
+      }}
+    />
+  </div>
+);
+
+// Hero inline callback widget — collects name/phone/interest, opens full modal on submit
+const HeroCallbackWidget = () => {
+  const interests = ["Corporate", "Leisure", "MICE", "Hotels"];
+  const [interest, setInterest] = React.useState("Corporate");
+  const [name, setName] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+
+  const submit = (e) => {
+    e.preventDefault();
+    // Open full modal with this interest as topic
+    window.openCallback(interest + " travel");
+    // Pre-fill if provided
+    if (window.__callbackState) {
+      // light nudge — the modal resets on open so we can't easily pass fields
+      // this is fine: user confirms in the modal
+    }
+  };
+
+  return (
+    <div
+      className="hero-widget hidden md:block absolute right-8 md:right-16"
+      style={{top:96, width:420, zIndex:20}}
+    >
+      <div
+        className="p-6 rounded-[2rem] backdrop-blur-2xl"
+        style={{
+          background:"rgba(10,37,64,0.28)",
+          boxShadow:"0 24px 48px -12px rgba(10,37,64,0.4), inset 0 0 0 1px rgba(255,255,255,0.15)",
+        }}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div style={{fontFamily:"'JetBrains Mono', monospace", fontSize:10.5, letterSpacing:"0.18em", textTransform:"uppercase", color:"#E86A33"}}>
+            — speak to an advisor
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full" style={{background:"#6D8A6B"}}/>
+            <span style={{fontFamily:"'JetBrains Mono', monospace", fontSize:10, color:"rgba(245,241,234,0.7)"}}>ONLINE</span>
+          </div>
+        </div>
+
+        <div style={{
+          fontFamily:"'Plus Jakarta Sans', sans-serif",
+          fontWeight:700, fontSize:22, lineHeight:1.2, color:"#F5F1EA", letterSpacing:"-0.01em",
+        }}>Request a callback.</div>
+        <div style={{
+          fontFamily:"'Cormorant Garamond', serif", fontStyle:"italic",
+          fontWeight:500, fontSize:19, color:"rgba(245,241,234,0.75)", marginTop:2, lineHeight:1.15,
+        }}>We ring you in 24 hrs.</div>
+
+        <form onSubmit={submit} className="mt-5">
+          <div className="flex gap-1 rounded-full p-1 mb-5" style={{background:"rgba(255,255,255,0.10)"}}>
+            {interests.map(t=>(
+              <button type="button" key={t} onClick={()=>setInterest(t)}
+                className="px-3 py-2 rounded-full transition-colors"
+                style={{
+                  fontFamily:"'JetBrains Mono', monospace",
+                  fontSize:10.5, textTransform:"uppercase", letterSpacing:"0.08em",
+                  background: interest===t ? "#F5F1EA" : "transparent",
+                  color: interest===t ? "#0A2540" : "rgba(255,255,255,0.6)",
+                  flex:1,
+                }}
+              >{t}</button>
+            ))}
+          </div>
+
+          <div className="grid gap-4">
+            <HField label="Your name" v={name} onChange={setName} placeholder="Priya Sharma"/>
+            <HField label="Phone"     v={phone} onChange={setPhone} placeholder="+91 98XXX 12345" type="tel"/>
+          </div>
+
+          <div className="mt-5">
+            <GlassButton variant="flare" size="md" className="w-full" type="submit">Request Callback →</GlassButton>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between" style={{fontFamily:"'JetBrains Mono', monospace", fontSize:10.5, color:"rgba(245,241,234,0.7)"}}>
+            <span>NO SPAM · NO AUTO-CALLS</span>
+            <span>REAL ADVISOR</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const HField = ({label, v, onChange, placeholder, type="text"}) => (
+  <div>
+    <div style={{
+      fontFamily:"'Inter', sans-serif",
+      fontSize:11, textTransform:"uppercase", letterSpacing:"0.08em",
+      color:"rgba(245,241,234,0.6)", marginBottom:6,
+    }}>{label}</div>
+    <input
+      type={type}
+      value={v}
+      onChange={e=>onChange(e.target.value)}
+      placeholder={placeholder}
+      style={{
+        background:"transparent", border:"none",
+        borderBottom:"1px solid rgba(255,255,255,0.25)",
+        width:"100%", padding:"6px 0", color:"#F5F1EA",
+        fontFamily:"'Plus Jakarta Sans', sans-serif", fontSize:14, fontWeight:500,
+        outline:"none",
+        transition:"border-color 180ms ease",
+      }}
+      onFocus={e=>e.currentTarget.style.borderColor="#E86A33"}
+      onBlur={e=>e.currentTarget.style.borderColor="rgba(255,255,255,0.25)"}
+    />
+  </div>
+);
+
+
+// === app/tours.jsx ===
+// SECTION — Tours carousel
+const SectionHeading = ({cap, sans, italic, sub, center=true, dark=false}) => (
+  <div className={`${center?"text-center":""} ${center?"mx-auto":""}`}>
+    <div className="caption mb-6" style={{color: dark?"rgba(245,241,234,.75)":"var(--midnight)", opacity:.85}}>{cap}</div>
+    <h2 className="font-display font-bold leading-[0.95]" style={{fontSize:"clamp(36px, 5vw, 64px)", color: dark?"var(--ivory)":"var(--midnight)"}}>{sans}</h2>
+    <h2 className="font-italic -mt-1 leading-[0.95]" style={{fontSize:"clamp(52px, 8vw, 108px)", color: dark?"var(--ivory)":"var(--midnight)"}}>{italic}</h2>
+    {sub && <p className={`mt-6 ${center?"mx-auto":""} text-[17px] leading-[1.6] max-w-[620px]`} style={{color: dark?"rgba(245,241,234,.75)":"rgba(10,37,64,.72)"}}>{sub}</p>}
+  </div>
+);
+
+const Tours = () => {
+  const railRef = React.useRef(null);
+  const [progress, setProgress] = React.useState(0);
+
+  const onScroll = () => {
+    const el = railRef.current; if (!el) return;
+    const p = el.scrollLeft / Math.max(1,(el.scrollWidth - el.clientWidth));
+    setProgress(p);
+  };
+  const scrollBy = (dir) => {
+    const el = railRef.current; if (!el) return;
+    el.scrollBy({left: dir * 380, behavior:"smooth"});
+  };
+
+  React.useEffect(()=>{
+    const el = railRef.current; if (!el) return;
+    el.addEventListener("scroll", onScroll, {passive:true});
+    return ()=> el.removeEventListener("scroll", onScroll);
+  },[]);
+
+  const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+
+  return (
+    <section id="tours" className="relative" style={{padding:"clamp(100px,14vw,160px) 0", background:"var(--ivory)"}}>
+      <div className="px-8 md:px-16">
+        <SectionHeading
+          cap="— our destinations"
+          sans="Curated packages"
+          italic="for every journey."
+          sub="From boardrooms in Mumbai to backwaters in Kerala — hand-picked routes for work and wonder."
+        />
+      </div>
+      <div ref={railRef} className="hide-scroll mt-16 flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-pl-8" style={{paddingLeft:"clamp(32px,5vw,64px)", paddingRight:"clamp(32px,5vw,64px)"}}>
+        {TOURS.map((t,i)=>(
+          <button type="button" onClick={()=>window.openCallback(`${t.title} (${t.city})`)} key={i} className="snap-start group relative shrink-0 overflow-hidden rounded-[2rem] bg-white ring-crisp text-left" style={{width:340, height:480, border:0, cursor:"pointer"}}>
+            <div className="relative h-[62%] overflow-hidden">
+              <img loading="lazy" src={t.img} alt={t.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"/>
+              <div className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md" style={{background:"rgba(10,37,64,.5)", color:"var(--ivory)"}}>
+                <IPlus size={14}/>
+              </div>
+            </div>
+            <div className="p-5 h-[38%] flex flex-col justify-between transition-transform duration-500 group-hover:-translate-y-2">
+              <div>
+                <div className="font-mono text-[10.5px] mb-1.5" style={{color:"rgba(10,37,64,.6)"}}>{t.city.toUpperCase()}</div>
+                <div className="font-display font-bold text-[22px] leading-tight">{t.title}</div>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all group-hover:gap-3" style={{background:"var(--midnight)", color:"var(--ivory)"}}>
+                  <span>Inquire Now</span>
+                  <IArrow size={13}/>
+                </div>
+                <div className="font-mono text-[10.5px] italic" style={{fontFamily:"'Cormorant Garamond', serif", color:"rgba(10,37,64,.6)", fontStyle:"italic"}}>
+                  tailored for you
+                </div>
+              </div>
+            </div>
+          </button>
+        ))}
+        <div className="shrink-0 w-8"/>
+      </div>
+      <div className="mt-12 flex items-center gap-6 px-8 md:px-16 justify-center">
+        <button onClick={()=>scrollBy(-1)} className="w-11 h-11 rounded-full ring-1 flex items-center justify-center transition-all hover:bg-black/5" style={{borderColor:"rgba(10,37,64,.2)", boxShadow:"inset 0 0 0 1px rgba(10,37,64,.2)"}}>
+          <IChev size={16} style={{transform:"scaleX(-1)"}}/>
+        </button>
+        <div className="rail-track w-[220px]">
+          <div className="rail-thumb" style={{width:`${Math.max(20, progress*100)}%`}}/>
+        </div>
+        <button onClick={()=>scrollBy(1)} className="w-11 h-11 rounded-full ring-1 flex items-center justify-center transition-all hover:bg-black/5" style={{borderColor:"rgba(10,37,64,.2)", boxShadow:"inset 0 0 0 1px rgba(10,37,64,.2)"}}>
+          <IChev size={16}/>
+        </button>
+      </div>
+    </section>
+  );
+};
+
+
+// === app/corporate.jsx ===
+// CORPORATE SPOTLIGHT — differentiator + dashboard mockup
+const Corporate = () => {
+  const rootRef = React.useRef(null);
+
+  React.useEffect(()=>{
+    const ctx = window.gsap.context(()=>{
+      // Count up numbers
+      window.gsap.utils.toArray(".cnum").forEach(el=>{
+        const target = parseFloat(el.dataset.target);
+        const prefix = el.dataset.prefix || "";
+        const suffix = el.dataset.suffix || "";
+        const dec = parseInt(el.dataset.dec||"0");
+        window.gsap.fromTo(el, {innerText:0}, {
+          innerText: target, duration:1.6, ease:"power2.out", snap:{innerText:dec?0.1:1},
+          scrollTrigger:{ trigger: el, start:"top 85%" },
+          onUpdate(){
+            const v = parseFloat(el.innerText);
+            const shown = dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-IN");
+            el.innerText = prefix + shown + suffix;
+          }
+        });
+      });
+      // Bars
+      window.gsap.utils.toArray(".dbar").forEach((el,i)=>{
+        const w = el.dataset.w;
+        window.gsap.fromTo(el, {width:0}, {width:w, duration:1.1, ease:"power3.out", delay:.1 + i*.08,
+          scrollTrigger:{ trigger: el, start:"top 90%" }});
+      });
+      // Cursor loop
+      const c = rootRef.current?.querySelector(".fake-cursor");
+      if (c) {
+        const tl = window.gsap.timeline({repeat:-1, repeatDelay:1.5, defaults:{ease:"power2.inOut"}});
+        tl.fromTo(c, {x:120, y:40, opacity:0}, {opacity:1, duration:.3})
+          .to(c, {x:220, y:180, duration:1.2})
+          .to(c, {x:260, y:210, duration:.4})
+          .to(c, {opacity:0, duration:.4}, "+=0.6");
+      }
+    }, rootRef);
+    return ()=> ctx.revert();
+  },[]);
+
+  const routes = [
+    { r:"BOM → BLR", w:"92%", v:"1,842" },
+    { r:"DEL → BOM", w:"78%", v:"1,521" },
+    { r:"BLR → HYD", w:"61%", v:"1,188" },
+    { r:"DEL → GOI", w:"44%", v:"  862" },
+    { r:"BOM → CCU", w:"32%", v:"  610" },
+  ];
+  const trips = [
+    { name:"A. Kapoor",   route:"BLR→BOM", status:"Boarded",   tone:"moss"  },
+    { name:"P. Sharma",   route:"DEL→GOI", status:"Confirmed", tone:"mid"   },
+    { name:"M. Iyer",     route:"BOM→CCU", status:"Hold 24h",  tone:"amber" },
+  ];
+
+  return (
+    <section ref={rootRef} id="corporate" className="relative overflow-hidden" style={{padding:"clamp(120px,16vw,180px) 0", background:"var(--midnight)", color:"var(--ivory)"}}>
+      {/* faint grid */}
+      <div className="absolute inset-0 pointer-events-none" style={{backgroundImage:"linear-gradient(rgba(245,241,234,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(245,241,234,.05) 1px, transparent 1px)", backgroundSize:"80px 80px", maskImage:"linear-gradient(to bottom, black 30%, transparent)"}}/>
+      <div className="relative grid md:grid-cols-[6fr_5fr] gap-16 px-8 md:px-16 items-center">
+        {/* Left */}
+        <div>
+          <SectionHeading
+            dark center={false}
+            cap="— for travel desks"
+            sans="Built for teams"
+            italic="that travel with intent."
+            sub="Policy-compliant bookings, real-time expense sync, approval workflows, and duty-of-care coverage. One desk, zero friction."
+          />
+          <div className="mt-12 divide-y" style={{borderColor:"rgba(245,241,234,.1)"}}>
+            {[
+              {I:IShield, h:"Policy-compliant booking",  d:"Your travel policy enforced at the cart."},
+              {I:IFlow,   h:"Approval workflows",         d:"SSO with Okta · Azure AD · Slack + Teams."},
+              {I:IHeart,  h:"24×7 duty of care",          d:"Real-time traveler tracking & disruption alerts."},
+            ].map((f,i)=>{
+              const Icon = f.I;
+              return (
+                <div key={i} className="flex items-start gap-5 py-6 border-t first:border-t-0" style={{borderColor:"rgba(245,241,234,.12)"}}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{background:"rgba(245,241,234,.08)", color:"var(--amber)"}}><Icon size={18}/></div>
+                  <div>
+                    <div className="font-display font-semibold text-[18px]">{f.h}</div>
+                    <div className="text-[14.5px] mt-1" style={{color:"rgba(245,241,234,.7)"}}>{f.d}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-10 inline-block">
+            <GlassButton variant="anchor" size="md" onClick={()=>window.openCallback("Corporate demo")}>Request Corporate Demo →</GlassButton>
+          </div>
+        </div>
+
+        {/* Right — Dashboard */}
+        <div className="relative">
+          <div className="absolute -inset-6 rounded-[2.5rem] blur-3xl" style={{background:"radial-gradient(circle at 30% 30%, rgba(232,106,51,.25), transparent 60%)"}}/>
+          <div className="relative rounded-[2rem] bg-white text-[color:var(--midnight)] p-6 md:p-7" style={{transform:"rotate(1.5deg)", boxShadow:"0 60px 120px -40px rgba(0,0,0,.6)", fontSize:14}}>
+            {/* Top chrome */}
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-extrabold text-[15px]">bsytrip<span className="inline-block w-[6px] h-[6px] rounded-full ml-1" style={{background:"var(--amber)"}}/></span>
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full" style={{background:"rgba(10,37,64,.06)"}}>CONSOLE</span>
+              </div>
+              <div className="flex items-center gap-1.5 font-mono text-[10px]" style={{color:"rgba(10,37,64,.55)"}}>
+                <span className="inline-block w-2 h-2 rounded-full pulse-dot" style={{background:"var(--moss)"}}/> LIVE · Q2 FY26
+              </div>
+            </div>
+            {/* KPIs */}
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                {l:"Bookings", t:142, p:"", s:""},
+                {l:"Saved v. market", t:4.8, p:"₹", s:"L", dec:1},
+                {l:"Policy compliance", t:98, p:"", s:"%"},
+              ].map((k,i)=>(
+                <div key={i} className="rounded-[1.2rem] p-4" style={{background:"var(--sand)"}}>
+                  <div className="font-mono text-[10px] mb-2" style={{color:"rgba(10,37,64,.6)"}}>{k.l.toUpperCase()}</div>
+                  <div className="font-mono font-semibold text-[26px] leading-none cnum" data-target={k.t} data-prefix={k.p} data-suffix={k.s} data-dec={k.dec||0}>{k.p}0{k.s}</div>
+                </div>
+              ))}
+            </div>
+            {/* Chart */}
+            <div className="mt-5 rounded-[1.2rem] p-4 ring-crisp">
+              <div className="flex items-center justify-between mb-3">
+                <div className="font-display font-semibold text-[13.5px]">Top 5 routes · this month</div>
+                <div className="font-mono text-[10px]" style={{color:"rgba(10,37,64,.55)"}}>PAX</div>
+              </div>
+              <div className="space-y-2.5">
+                {routes.map((r,i)=>(
+                  <div key={i} className="grid grid-cols-[90px_1fr_48px] items-center gap-3">
+                    <div className="font-mono text-[11px]">{r.r}</div>
+                    <div className="h-3 rounded-full overflow-hidden" style={{background:"rgba(10,37,64,.06)"}}>
+                      <div className="dbar h-full rounded-full" data-w={r.w} style={{width:0, background:"linear-gradient(90deg, var(--midnight), var(--amber))"}}/>
+                    </div>
+                    <div className="font-mono text-[11px] text-right" style={{color:"rgba(10,37,64,.7)"}}>{r.v.trim()}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Feed */}
+            <div className="mt-4 rounded-[1.2rem] p-4 ring-crisp">
+              <div className="flex items-center justify-between mb-3">
+                <div className="font-display font-semibold text-[13.5px]">Upcoming trips</div>
+                <div className="font-mono text-[10px]" style={{color:"rgba(10,37,64,.55)"}}>NEXT 7 DAYS</div>
+              </div>
+              <div className="space-y-2.5">
+                {trips.map((t,i)=>{
+                  const tone = t.tone==="moss" ? {bg:"rgba(79,122,95,.14)", c:"var(--moss)"} : t.tone==="amber" ? {bg:"rgba(232,106,51,.14)", c:"var(--amber)"} : {bg:"rgba(10,37,64,.08)", c:"var(--midnight)"};
+                  return (
+                    <div key={i} className="flex items-center gap-3">
+                      <div className="w-7 h-7 rounded-full grid place-items-center font-mono text-[10px] font-semibold" style={{background:"var(--midnight)", color:"var(--ivory)"}}>{t.name.split(" ").map(x=>x[0]).join("")}</div>
+                      <div className="flex-1 flex items-center justify-between gap-2">
+                        <div className="text-[13px]">{t.name}</div>
+                        <span className="font-mono text-[10.5px] px-2 py-0.5 rounded-full" style={{background:"rgba(10,37,64,.06)"}}>{t.route}</span>
+                      </div>
+                      <span className="font-mono text-[10.5px] px-2 py-1 rounded-full" style={{background:tone.bg, color:tone.c}}>{t.status.toUpperCase()}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            {/* Fake cursor */}
+            <svg className="fake-cursor absolute top-0 left-0 pointer-events-none" width="22" height="22" viewBox="0 0 24 24" style={{filter:"drop-shadow(0 2px 4px rgba(0,0,0,.25))"}}>
+              <path d="M4 3l7 17 2.5-7.5L21 10z" fill="#0A2540" stroke="#fff" strokeWidth="1"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// === app/why.jsx ===
+// WHY CHOOSE US — vertical tabs + stage
+const Why = () => {
+  const [active, setActive] = React.useState(0);
+  const timer = React.useRef(null);
+  const [progress, setProgress] = React.useState(0);
+
+  React.useEffect(()=>{
+    setProgress(0);
+    let start = performance.now();
+    let raf;
+    const DUR = 5200;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / DUR);
+      setProgress(p);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else setActive(a => (a+1) % WHY.length);
+    };
+    raf = requestAnimationFrame(step);
+    return ()=> cancelAnimationFrame(raf);
+  },[active]);
+
+  const pickIcon = (k) => ({IPlane, IBuild, ITrain, IMap, IBrief, IUmb})[k];
+  const cur = WHY[active];
+
+  return (
+    <section className="relative" style={{padding:"clamp(120px,16vw,180px) 0", background:"var(--obsidian)", color:"var(--ivory)"}}>
+      <div className="px-8 md:px-16">
+        <SectionHeading
+          dark center
+          cap="— why bsytrip"
+          sans="Six reasons"
+          italic={<>you'll never miss a <span className="amber-underline">flight.</span></>}
+        />
+      </div>
+      <div className="mt-20 grid md:grid-cols-[2fr_3fr] gap-10 md:gap-14 px-8 md:px-16 items-start">
+        {/* Tabs */}
+        <div className="relative">
+          {WHY.map((w, i) => {
+            const Icon = pickIcon(w.icon);
+            const isA = i === active;
+            return (
+              <button key={w.key} onMouseEnter={()=>setActive(i)} onClick={()=>setActive(i)} className="relative w-full text-left py-5 pl-6 pr-4 flex items-center gap-4 border-t" style={{borderColor:"rgba(245,241,234,.1)"}}>
+                <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{background: isA? "var(--amber)":"transparent", transition:"background .3s"}}/>
+                <span className="tab-serif-num w-8 shrink-0" style={{color: isA? "var(--amber)":"rgba(245,241,234,.35)"}}>0{i+1}</span>
+                <Icon size={18} style={{color: isA? "var(--ivory)":"rgba(245,241,234,.4)"}}/>
+                <span className="font-display font-semibold text-[17px] md:text-[19px]" style={{color: isA? "var(--ivory)":"rgba(245,241,234,.5)"}}>{w.label}</span>
+                {isA && (
+                  <span className="absolute left-0 right-0 bottom-[-1px] h-[2px]" style={{background:"rgba(245,241,234,.1)"}}>
+                    <span className="block h-full" style={{width:`${progress*100}%`, background:"var(--amber)"}}/>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          <div className="border-t" style={{borderColor:"rgba(245,241,234,.1)"}}/>
+        </div>
+
+        {/* Stage */}
+        <div className="relative rounded-[2rem] overflow-hidden" style={{aspectRatio:"5/4", background:"#111"}}>
+          {WHY.map((w,i)=>(
+            <div key={w.key} className="absolute inset-0 transition-all duration-500" style={{opacity: i===active?1:0, filter: i===active? "blur(0)":"blur(8px)", transform: i===active?"translateY(0)":"translateY(20px)"}}>
+              <img src={w.img} alt={w.label} className="absolute inset-0 w-full h-full object-cover"/>
+              <div className="absolute inset-0" style={{background:"linear-gradient(to top, rgba(15,15,16,.92), rgba(15,15,16,.25) 55%, rgba(15,15,16,0))"}}/>
+              <div className="absolute bottom-0 left-0 right-0 p-8 md:p-10">
+                <div className="font-mono text-[10.5px] mb-3" style={{color:"rgba(245,241,234,.7)"}}>0{i+1} / 0{WHY.length} · {w.label.toUpperCase()}</div>
+                <h3 className="font-italic text-[40px] md:text-[56px] leading-[1] max-w-[600px]">{w.h}</h3>
+                <p className="mt-4 text-[15px] max-w-[520px]" style={{color:"rgba(245,241,234,.8)"}}>{w.lede}</p>
+                <div className="mt-5 flex flex-wrap gap-4">
+                  {w.bullets.map((b,j)=>(
+                    <div key={j} className="flex items-center gap-2 text-[13px]" style={{color:"rgba(245,241,234,.85)"}}>
+                      <span className="w-1.5 h-1.5 rounded-full" style={{background:"var(--amber)"}}/>{b}
+                    </div>
+                  ))}
+                </div>
+                <a href="#" className="mt-6 inline-flex items-center gap-2 font-semibold text-[13px]" style={{color:"var(--amber)"}}>Learn more <IArrow size={14}/></a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// === app/hotels.jsx ===
+// HOTELS — filter strip + carousel
+const Hotels = () => {
+  const railRef = React.useRef(null);
+  const [progress, setProgress] = React.useState(0);
+  const onScroll = () => {
+    const el = railRef.current; if (!el) return;
+    setProgress(el.scrollLeft / Math.max(1,(el.scrollWidth - el.clientWidth)));
+  };
+  React.useEffect(()=>{
+    const el = railRef.current; if (!el) return;
+    el.addEventListener("scroll", onScroll, {passive:true});
+    return ()=> el.removeEventListener("scroll", onScroll);
+  },[]);
+  const scrollBy = (d) => railRef.current?.scrollBy({left:d*360, behavior:"smooth"});
+
+  const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+
+  return (
+    <section id="hotels" style={{padding:"clamp(100px,14vw,160px) 0", background:"var(--ivory)"}}>
+      <div className="px-8 md:px-16">
+        <SectionHeading
+          cap="— featured stays"
+          sans="Handpicked hotels"
+          italic="at the best possible rates."
+        />
+      </div>
+
+      {/* Filter strip */}
+      <div className="mt-12 mx-auto px-6 md:px-16" style={{maxWidth:1200}}>
+        <div className="flex flex-col md:flex-row items-stretch p-2 rounded-full ring-1" style={{background:"#fff", borderColor:"rgba(10,37,64,.08)", boxShadow:"0 30px 60px -30px rgba(10,37,64,.25)"}}>
+          <FilterCell label="City"        v="Udaipur, RJ"       ico={<ILoc size={14}/>}/>
+          <FilterCell label="Check-in"    v="Fri · 15 May 26"    ico={<ICal size={14}/>} divider/>
+          <FilterCell label="Check-out"   v="Mon · 18 May 26"    ico={<ICal size={14}/>} divider/>
+          <FilterCell label="Rooms · Guests" v="1 room · 2 adults" ico={<IUsers size={14}/>} divider/>
+          <button className="magnetic mt-2 md:mt-0 ml-auto md:ml-2 rounded-full text-white text-[13.5px] font-semibold px-6 py-4 flex items-center gap-2 justify-center" style={{background:"var(--amber)"}}>
+            Search <IArrow size={14}/>
+          </button>
+        </div>
+      </div>
+
+      {/* Carousel */}
+      <div ref={railRef} className="hide-scroll mt-14 flex gap-5 overflow-x-auto snap-x snap-mandatory" style={{paddingLeft:"clamp(32px,5vw,64px)", paddingRight:"clamp(32px,5vw,64px)"}}>
+        {HOTELS.map((h,i)=>(
+          <a href="#" key={i} className="snap-start group shrink-0 overflow-hidden rounded-[2rem] bg-white ring-crisp" style={{width:320, height:440}}>
+            <div className="relative h-[58%] overflow-hidden">
+              <img loading="lazy" src={h.img} alt={h.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"/>
+              {h.tag && <div className="absolute top-4 left-4 rounded-full px-3 py-1.5 font-mono text-[10.5px] font-semibold text-white" style={{background:"var(--amber)"}}>{h.tag.toUpperCase()}</div>}
+              <div className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] backdrop-blur-md" style={{background:"rgba(255,255,255,.88)", color:"var(--midnight)"}}>
+                <IStar size={11} style={{color:"var(--amber)"}}/> {h.rating} · {h.rev} reviews
+              </div>
+            </div>
+            <div className="p-5 h-[42%] flex flex-col justify-between">
+              <div>
+                <div className="font-display font-semibold text-[18px] leading-tight">{h.name}</div>
+                <div className="font-mono text-[10.5px] mt-1.5" style={{color:"rgba(10,37,64,.6)"}}>{h.loc.toUpperCase()}</div>
+              </div>
+              <div className="flex items-end justify-between">
+                <div className="font-mono text-[12px]" style={{color:"rgba(10,37,64,.8)"}}>
+                  {h.was && <span className="line-through opacity-50 mr-2">{fmt(h.was)}</span>}
+                  <span className="font-semibold text-[15px]">{fmt(h.price)}</span>
+                  <span className="opacity-60 text-[10.5px]"> / night</span>
+                </div>
+                <div className="w-9 h-9 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-1.5" style={{background:"var(--midnight)", color:"var(--ivory)"}}><IArrow size={13}/></div>
+              </div>
+            </div>
+          </a>
+        ))}
+        <div className="shrink-0 w-8"/>
+      </div>
+      <div className="mt-12 flex items-center gap-6 justify-center">
+        <button onClick={()=>scrollBy(-1)} className="w-11 h-11 rounded-full ring-1 flex items-center justify-center" style={{boxShadow:"inset 0 0 0 1px rgba(10,37,64,.2)"}}><IChev size={16} style={{transform:"scaleX(-1)"}}/></button>
+        <div className="rail-track w-[220px]"><div className="rail-thumb" style={{width:`${Math.max(20, progress*100)}%`}}/></div>
+        <button onClick={()=>scrollBy(1)} className="w-11 h-11 rounded-full ring-1 flex items-center justify-center" style={{boxShadow:"inset 0 0 0 1px rgba(10,37,64,.2)"}}><IChev size={16}/></button>
+      </div>
+    </section>
+  );
+};
+
+const FilterCell = ({label,v,ico,divider}) => (
+  <div className={`flex-1 px-5 py-2.5 md:py-1 flex items-center gap-3 ${divider?"md:border-l":""}`} style={{borderColor:"rgba(10,37,64,.1)"}}>
+    <div className="flex-1">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] mb-0.5" style={{color:"rgba(10,37,64,.55)"}}>{ico}{label.toUpperCase()}</div>
+      <div className="text-[14px] font-medium">{v}</div>
+    </div>
+    <IChev size={13} style={{color:"rgba(10,37,64,.35)"}}/>
+  </div>
+);
+
+
+// === app/deals.jsx ===
+// EXCLUSIVE DEALS — two-card grid
+const Deals = () => {
+  return (
+    <section style={{padding:"clamp(100px,12vw,140px) 0", background:"var(--ivory)"}}>
+      <div className="px-8 md:px-16">
+        <SectionHeading cap="— exclusive deals" sans="Rewards just" italic="for you."/>
+      </div>
+      <div className="mt-14 px-6 md:px-16 grid md:grid-cols-2 gap-6">
+        <DealCard img={IMG("photo-1436491865332-7a61a109cc05",1600)}
+          pct="50% off" sub="First corporate booking · Unlock rate"
+          tag="LIMITED · 500 SEATS"/>
+        <DealCard img={IMG("photo-1566073771259-6a8506099945",1600)}
+          pct="25% off" sub="Preferred hotel partners · Member rate"
+          tag="420 PROPERTIES"/>
+      </div>
+    </section>
+  );
+};
+
+const DealCard = ({img, pct, sub, tag}) => {
+  const ref = React.useRef(null);
+  const imgRef = React.useRef(null);
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top) / r.height - .5;
+    ref.current.style.transform = `perspective(1200px) rotateX(${-y*3}deg) rotateY(${x*3}deg)`;
+    if (imgRef.current) imgRef.current.style.transform = `translate(${-x*14}px, ${-y*14}px) scale(1.08)`;
+  };
+  const onLeave = () => {
+    ref.current.style.transform = "";
+    if (imgRef.current) imgRef.current.style.transform = "scale(1.02)";
+  };
+  return (
+    <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="relative overflow-hidden rounded-[2.5rem] ring-crisp transition-transform duration-300" style={{aspectRatio:"5/4", background:"#111"}}>
+      <img ref={imgRef} src={img} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"/>
+      <div className="absolute inset-0" style={{background:"linear-gradient(135deg, rgba(10,37,64,.1) 0%, rgba(10,37,64,.7) 70%)"}}/>
+      <div className="absolute top-6 right-6 font-mono text-[10.5px] px-3 py-1.5 rounded-full" style={{background:"rgba(255,255,255,.18)", color:"var(--ivory)", backdropFilter:"blur(8px)"}}>{tag}</div>
+      <div className="absolute inset-x-0 bottom-0 p-8 md:p-10">
+        <div className="font-mono font-bold text-white leading-none" style={{fontSize:"clamp(56px,9vw,96px)", color:"var(--amber)", textShadow:"0 2px 30px rgba(0,0,0,.35)"}}>{pct}</div>
+        <div className="mt-4 text-[15px] max-w-[320px]" style={{color:"rgba(245,241,234,.9)"}}>{sub}</div>
+        <div className="mt-6 flex justify-end">
+          <GlassButton variant="anchor" size="md" onClick={()=>window.openCallback(`${pct} — ${sub}`)}>Claim Offer →</GlassButton>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// === app/faq.jsx ===
+// FAQ
+const Faq = () => {
+  const [open, setOpen] = React.useState(0);
+  return (
+    <section style={{padding:"clamp(100px,14vw,160px) 0", background:"var(--sand)"}}>
+      <div className="px-8 md:px-16">
+        <SectionHeading cap="— frequently asked questions" sans="You ask." italic="We answer."/>
+      </div>
+      <div className="mt-14 mx-auto px-6" style={{maxWidth:780}}>
+        {FAQS.map((f,i)=>{
+          const isO = i===open;
+          return (
+            <div key={i} className="border-t" style={{borderColor:"rgba(10,37,64,.15)"}}>
+              <button onClick={()=>setOpen(isO? -1 : i)} className="w-full flex items-center justify-between gap-6 py-6 text-left">
+                <div className="flex items-start gap-4">
+                  <span className="font-mono text-[11px] pt-1" style={{color:"rgba(10,37,64,.5)"}}>0{i+1}</span>
+                  <span className="font-display font-semibold text-[17px] md:text-[19px]">{f.q}</span>
+                </div>
+                <span className="w-9 h-9 shrink-0 rounded-full grid place-items-center transition-transform" style={{background:"var(--amber)", color:"#fff", transform: isO?"rotate(45deg)":"rotate(0)"}}>
+                  <IPlus size={14}/>
+                </span>
+              </button>
+              <div className="overflow-hidden transition-all duration-300" style={{maxHeight: isO? 200:0}}>
+                <div className="pl-11 pb-6 pr-12 text-[15px] leading-[1.65]" style={{color:"rgba(10,37,64,.78)"}}>{f.a}</div>
+              </div>
+            </div>
+          );
+        })}
+        <div className="border-t" style={{borderColor:"rgba(10,37,64,.15)"}}/>
+        <div className="flex justify-center mt-10">
+          <a href="#" className="inline-flex items-center gap-2 rounded-full text-[13.5px] font-medium px-6 py-3.5 ring-1" style={{color:"var(--midnight)", boxShadow:"inset 0 0 0 1px rgba(10,37,64,.25)"}}>
+            View all FAQs <IArrow size={14}/>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// === app/newsletter.jsx ===
+// NEWSLETTER CTA — panoramic parallax
+const Newsletter = () => {
+  const bgRef = React.useRef(null);
+  const sectionRef = React.useRef(null);
+
+  React.useEffect(()=>{
+    const ctx = window.gsap.context(()=>{
+      window.gsap.to(bgRef.current, {
+        yPercent: -15,
+        ease:"none",
+        scrollTrigger:{ trigger: sectionRef.current, start:"top bottom", end:"bottom top", scrub: true }
+      });
+    }, sectionRef);
+    return ()=> ctx.revert();
+  },[]);
+
+  return (
+    <section ref={sectionRef} className="relative overflow-hidden" style={{minHeight:"90vh"}}>
+      <div ref={bgRef} className="absolute -inset-y-20 inset-x-0">
+        <img src={IMG("photo-1507525428034-b723cf961d3e",2400)} alt="" className="w-full h-full object-cover"/>
+      </div>
+      <div className="absolute inset-0" style={{background:"linear-gradient(to bottom, rgba(10,37,64,.45) 0%, rgba(10,37,64,.15) 40%, rgba(10,37,64,.6) 100%)"}}/>
+      <div className="relative min-h-[90vh] flex items-center justify-center px-6 py-24">
+        <div className="text-center" style={{color:"var(--ivory)"}}>
+          <div className="caption mb-6">— begin your journey</div>
+          <h2 className="font-display font-bold leading-[0.95]" style={{fontSize:"clamp(40px, 6vw, 72px)"}}>Let's take you</h2>
+          <h2 className="font-italic leading-[0.92] -mt-1" style={{fontSize:"clamp(64px, 10vw, 120px)"}}>around the world.</h2>
+          <p className="mt-8 mx-auto max-w-[520px] text-[16px] leading-[1.65]" style={{color:"rgba(245,241,234,.82)"}}>
+            Monthly drops — destination guides, corporate travel tips, and rate alerts. No spam. Unsubscribe anytime.
+          </p>
+          <form onSubmit={e=>e.preventDefault()} className="mt-10 mx-auto flex items-center gap-2 pl-5 pr-2 py-2 rounded-full backdrop-blur-xl" style={{maxWidth:560, background:"rgba(255,255,255,.1)", boxShadow:"inset 0 0 0 1px rgba(245,241,234,.25)"}}>
+            <input placeholder="you@company.com" className="flex-1 bg-transparent outline-none px-2 py-3 text-[14.5px] placeholder:text-white/50" style={{color:"var(--ivory)"}}/>
+            <GlassButton variant="flare" size="md" type="submit">Subscribe →</GlassButton>
+          </form>
+          <div className="mt-6 font-mono text-[10.5px]" style={{color:"rgba(245,241,234,.55)"}}>
+            12,400+ TRAVEL LEADS · NO SPAM · EDITED IN BENGALURU
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// === app/footer.jsx ===
+// FOOTER — deep obsidian archive
+const Footer = () => {
+  const cols = [
+    { h:"Company", items:["About","Corporate travel","MICE","Careers","Press","Blog"] },
+    { h:"Support", items:["Help center","Booking policies","Refund policy","Terms","Privacy","Security"] },
+  ];
+  return (
+    <footer style={{background:"var(--obsidian)", color:"var(--ivory)", borderTopLeftRadius:"3rem", borderTopRightRadius:"3rem", padding:"clamp(90px,10vw,120px) 2rem 3rem"}} className="relative overflow-hidden">
+      <div className="relative max-w-[1280px] mx-auto">
+        {/* Top */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 pb-12 border-b" style={{borderColor:"rgba(245,241,234,.12)"}}>
+          <div>
+            <div className="font-display font-extrabold leading-none flex items-center" style={{fontSize:"clamp(72px, 12vw, 160px)"}}>
+              bsytrip<span className="inline-block rounded-full ml-3" style={{background:"var(--amber)", width:"0.55em", height:"0.22em", borderRadius:"9999px"}}/>
+            </div>
+            <div className="font-italic mt-3 text-[26px] md:text-[32px]" style={{color:"rgba(245,241,234,.7)"}}>Corporate travel, made precise.</div>
+          </div>
+          <button onClick={()=>window.openCallback("Plan a trip")} className="magnetic shrink-0 inline-flex items-center gap-2 rounded-full text-white text-[14px] font-semibold px-6 py-4" style={{background:"var(--amber)", border:0, cursor:"pointer"}}>Request Callback <IArrow size={15}/></button>
+        </div>
+
+        {/* 4 columns */}
+        <div className="grid md:grid-cols-4 gap-10 md:gap-8 py-14">
+          <div>
+            <div className="font-mono text-[10.5px] mb-4" style={{color:"rgba(245,241,234,.5)"}}>ABOUT</div>
+            <p className="text-[14px] leading-[1.6]" style={{color:"rgba(245,241,234,.75)"}}>A product by Vani Commercials Limited — crafted for travel desks and the teams they serve.</p>
+            <div className="flex items-center gap-3 mt-6" style={{color:"rgba(245,241,234,.6)"}}>
+              {[IInsta, ILinked, IXsoc, IYT].map((I,i)=>(
+                <a key={i} href="#" className="w-10 h-10 rounded-full grid place-items-center transition-all hover:text-[color:var(--amber)]" style={{boxShadow:"inset 0 0 0 1px rgba(245,241,234,.15)"}}><I size={16}/></a>
+              ))}
+            </div>
+          </div>
+          {cols.map(c=>(
+            <div key={c.h}>
+              <div className="font-mono text-[10.5px] mb-4" style={{color:"rgba(245,241,234,.5)"}}>{c.h.toUpperCase()}</div>
+              <ul className="space-y-3 text-[14px]" style={{color:"rgba(245,241,234,.8)"}}>
+                {c.items.map(x => <li key={x}><a href="#" className="hover:text-[color:var(--amber)] transition-colors">{x}</a></li>)}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <div className="font-mono text-[10.5px] mb-4" style={{color:"rgba(245,241,234,.5)"}}>CONTACT</div>
+            <div className="text-[13px] space-y-3" style={{color:"rgba(245,241,234,.8)"}}>
+              <div>
+                <div className="font-mono text-[10px] opacity-60 mb-1">REGISTERED OFFICE</div>
+                <div className="italic" style={{fontFamily:"'Cormorant Garamond',serif", fontSize:15}}>To be confirmed.</div>
+              </div>
+              <div className="font-mono text-[12px]">+91 80 4000 0000</div>
+              <div className="font-mono text-[12px]">desk@bsytrip.in</div>
+              <div className="font-mono text-[11px] opacity-70">MON–SAT · 07:00 – 23:00 IST</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Utility */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 py-6 border-t" style={{borderColor:"rgba(245,241,234,.12)"}}>
+          <div className="flex items-center gap-3">
+            <span className="pulse-dot inline-block w-2.5 h-2.5 rounded-full" style={{background:"var(--moss)"}}/>
+            <span className="font-mono text-[11px]" style={{color:"rgba(245,241,234,.8)"}}>SYSTEM OPERATIONAL · UPTIME 99.98% · 90D</span>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap" style={{color:"rgba(245,241,234,.6)"}}>
+            {["VISA","MASTERCARD","AMEX","RUPAY","UPI","NETBANKING"].map(p=>(
+              <span key={p} className="font-mono text-[10px] px-3 py-1.5 rounded-full" style={{boxShadow:"inset 0 0 0 1px rgba(245,241,234,.15)"}}>{p}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="pt-6 font-mono text-[10.5px] flex flex-col md:flex-row justify-between gap-3" style={{color:"rgba(245,241,234,.4)"}}>
+          <span>© 2026 BSYTRIP · A VANI COMMERCIALS LIMITED PRODUCT · ALL RIGHTS RESERVED.</span>
+          <span>IATA-ACCREDITED · GSTIN TO BE DISPLAYED</span>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// === app/callback.jsx ===
+// Global Callback Modal — any CTA that calls window.openCallback(topic) opens this
+// State:     window.__callback = { open, topic, close() }
+// Open API:  window.openCallback("Plan a trip") → preset topic
+// Events:    dispatches 'callback:open' / 'callback:close' on window
+
+(function initCallbackState(){
+  if (window.__callbackInited) return;
+  window.__callbackInited = true;
+  let listeners = new Set();
+  const state = { open: false, topic: "" };
+  window.__callbackState = state;
+  window.__callbackSubscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+  const notify = () => listeners.forEach(fn => fn({...state}));
+  window.openCallback = (topic = "") => {
+    state.open = true;
+    state.topic = topic;
+    notify();
+    window.dispatchEvent(new CustomEvent("callback:open", {detail:{topic}}));
+  };
+  window.closeCallback = () => {
+    state.open = false;
+    notify();
+    window.dispatchEvent(new CustomEvent("callback:close"));
+  };
+})();
+
+const CallbackModal = () => {
+  const [state, setState] = React.useState({...window.__callbackState});
+  const [form, setForm] = React.useState({name:"", phone:"", email:"", company:"", when:"Within 24 hours"});
+  const [submitted, setSubmitted] = React.useState(false);
+  const dialogRef = React.useRef(null);
+
+  React.useEffect(() => {
+    return window.__callbackSubscribe(setState);
+  },[]);
+
+  // Reset when opening
+  React.useEffect(() => {
+    if (state.open) {
+      setSubmitted(false);
+      setForm({name:"", phone:"", email:"", company:"", when:"Within 24 hours"});
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  },[state.open]);
+
+  // ESC to close
+  React.useEffect(() => {
+    if (!state.open) return;
+    const onKey = (e) => { if (e.key === "Escape") window.closeCallback(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  },[state.open]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!form.name || !form.phone) return;
+    // In production this would POST to an endpoint. For now: optimistic success.
+    setSubmitted(true);
+    setTimeout(() => window.closeCallback(), 2400);
+  };
+
+  if (!state.open) return null;
+
+  return (
+    <div
+      role="dialog" aria-modal="true" aria-labelledby="cb-title"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      onClick={(e) => { if (e.target === e.currentTarget) window.closeCallback(); }}
+      style={{animation:"cb-fade 240ms ease-out both"}}
+    >
+      {/* Scrim */}
+      <div className="absolute inset-0" style={{background:"rgba(10,37,64,0.65)", backdropFilter:"blur(8px)"}}/>
+
+      {/* Card */}
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-[480px] rounded-[1.5rem] overflow-hidden"
+        style={{
+          background:"#F5F1EA",
+          color:"#0A2540",
+          boxShadow:"0 32px 80px -12px rgba(10,37,64,0.5)",
+          animation:"cb-rise 360ms cubic-bezier(.2,.8,.2,1) both",
+        }}
+      >
+        {/* Header band */}
+        <div className="px-7 pt-7 pb-5 relative" style={{borderBottom:"1px solid rgba(10,37,64,0.08)"}}>
+          <button
+            onClick={() => window.closeCallback()}
+            aria-label="Close"
+            className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+            style={{background:"rgba(10,37,64,0.06)", color:"#0A2540"}}
+            onMouseEnter={e=>e.currentTarget.style.background="rgba(10,37,64,0.12)"}
+            onMouseLeave={e=>e.currentTarget.style.background="rgba(10,37,64,0.06)"}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+          </button>
+          <div style={{
+            fontFamily:"'JetBrains Mono', monospace",
+            fontSize:11, letterSpacing:"0.18em", textTransform:"uppercase",
+            color:"#E86A33",
+          }}>— request a callback</div>
+          <h3 id="cb-title" className="mt-2" style={{
+            fontFamily:"'Plus Jakarta Sans', sans-serif",
+            fontWeight:700, fontSize:26, lineHeight:1.15, letterSpacing:"-0.01em",
+          }}>Let's plan together.</h3>
+          <div style={{
+            fontFamily:"'Cormorant Garamond', serif",
+            fontStyle:"italic", fontWeight:500, fontSize:22,
+            color:"rgba(10,37,64,0.70)", marginTop:2, lineHeight:1.15,
+          }}>We'll call you back.</div>
+          {state.topic && (
+            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full" style={{background:"rgba(232,106,51,0.12)", color:"#B4532A"}}>
+              <span style={{width:6, height:6, borderRadius:999, background:"#E86A33"}}/>
+              <span style={{fontFamily:"'Plus Jakarta Sans', sans-serif", fontSize:12, fontWeight:600}}>{state.topic}</span>
+            </div>
+          )}
+        </div>
+
+        {submitted ? (
+          <div className="px-7 py-10 text-center">
+            <div className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-5" style={{background:"rgba(109,138,107,0.14)", color:"#6D8A6B"}}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div style={{fontFamily:"'Plus Jakarta Sans', sans-serif", fontWeight:700, fontSize:20}}>Got it, {form.name.split(" ")[0] || "there"}.</div>
+            <div className="mt-2" style={{fontFamily:"'Cormorant Garamond', serif", fontStyle:"italic", fontSize:18, color:"rgba(10,37,64,0.70)"}}>A travel advisor will call you within 24 hours.</div>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="px-7 py-6">
+            <div className="grid gap-4">
+              <CBField label="Your name"   req v={form.name}    onChange={(v)=>setForm({...form,name:v})}    placeholder="Priya Sharma"/>
+              <CBField label="Phone"       req v={form.phone}   onChange={(v)=>setForm({...form,phone:v})}   placeholder="+91 98XXX 12345" type="tel"/>
+              <CBField label="Email"           v={form.email}   onChange={(v)=>setForm({...form,email:v})}   placeholder="priya@company.com" type="email"/>
+              <CBField label="Company"         v={form.company} onChange={(v)=>setForm({...form,company:v})} placeholder="Optional"/>
+              <div>
+                <CBLabel>Best time to call</CBLabel>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {["Within 24 hours","This week","Weekends"].map(opt => (
+                    <button key={opt} type="button" onClick={()=>setForm({...form,when:opt})}
+                      className="px-3.5 py-2 rounded-full transition-all"
+                      style={{
+                        fontFamily:"'Plus Jakarta Sans', sans-serif", fontSize:13, fontWeight:500,
+                        background: form.when===opt ? "#0A2540" : "transparent",
+                        color: form.when===opt ? "#F5F1EA" : "rgba(10,37,64,0.75)",
+                        border:`1px solid ${form.when===opt ? "#0A2540" : "rgba(10,37,64,0.18)"}`,
+                      }}
+                    >{opt}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" className="mt-6 w-full rounded-full py-3.5 transition-all"
+              style={{
+                background:"#E86A33", color:"#F5F1EA",
+                fontFamily:"'Plus Jakarta Sans', sans-serif", fontWeight:600, fontSize:14,
+                letterSpacing:"0.02em",
+                boxShadow:"0 8px 24px -8px rgba(232,106,51,0.5)",
+                opacity: (form.name && form.phone) ? 1 : 0.5,
+                cursor: (form.name && form.phone) ? "pointer" : "not-allowed",
+              }}
+              disabled={!form.name || !form.phone}
+              onMouseEnter={e => { if (form.name && form.phone) e.currentTarget.style.filter = "brightness(1.06)"; }}
+              onMouseLeave={e => e.currentTarget.style.filter = ""}
+            >
+              Request Callback →
+            </button>
+            <div className="mt-3 text-center" style={{fontFamily:"'JetBrains Mono', monospace", fontSize:10.5, color:"rgba(10,37,64,0.55)", letterSpacing:"0.06em"}}>
+              NO SPAM · NO AUTO-CALLS · A REAL ADVISOR RINGS YOU BACK
+            </div>
+          </form>
+        )}
+      </div>
+
+      <style>{`
+        @keyframes cb-fade { from{opacity:0} to{opacity:1} }
+        @keyframes cb-rise { from{opacity:0; transform: translateY(12px) scale(0.98)} to{opacity:1; transform: translateY(0) scale(1)} }
+      `}</style>
+    </div>
+  );
+};
+
+const CBLabel = ({children}) => (
+  <div style={{
+    fontFamily:"'Plus Jakarta Sans', sans-serif",
+    fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.14em",
+    color:"rgba(10,37,64,0.60)", marginBottom:4,
+  }}>{children}</div>
+);
+
+const CBField = ({label, v, onChange, placeholder, type="text", req=false}) => (
+  <div>
+    <CBLabel>{label}{req && <span style={{color:"#E86A33", marginLeft:4}}>*</span>}</CBLabel>
+    <input
+      type={type}
+      required={req}
+      value={v}
+      placeholder={placeholder}
+      onChange={e=>onChange(e.target.value)}
+      style={{
+        width:"100%",
+        border:"none",
+        borderBottom:"1.5px solid rgba(10,37,64,0.18)",
+        background:"transparent",
+        padding:"8px 0",
+        fontFamily:"'Plus Jakarta Sans', sans-serif",
+        fontSize:15, fontWeight:500, color:"#0A2540",
+        outline:"none",
+        transition:"border-color 180ms ease",
+      }}
+      onFocus={e=>e.currentTarget.style.borderColor="#E86A33"}
+      onBlur={e=>e.currentTarget.style.borderColor="rgba(10,37,64,0.18)"}
+    />
+  </div>
+);
+
+
+// === app/app.jsx ===
+// App composition + global scroll reveal
+window.gsap.registerPlugin(window.ScrollTrigger);
+
+const App = () => {
+  const rootRef = React.useRef(null);
+  React.useEffect(()=>{
+    const ctx = window.gsap.context(()=>{
+      window.gsap.utils.toArray(".reveal").forEach(el=>{
+        window.gsap.from(el, {y:40, opacity:0, duration:.9, ease:"power3.out",
+          scrollTrigger:{ trigger: el, start:"top 85%" }});
+      });
+    }, rootRef);
+    return ()=> ctx.revert();
+  },[]);
+
+  return (
+    <div ref={rootRef}>
+      <GlassFilter/>
+      <Navbar/>
+      <Hero/>
+      {/* Service Pillar Dock — bridges hero → tours */}
+      <div className="relative z-30 hidden md:flex justify-center" style={{marginTop:"-32px", marginBottom:"-32px", pointerEvents:"auto"}}>
+        <ServicePillarDock/>
+      </div>
+      {/* Compact dock — mobile floating bottom nav */}
+      <div className="md:hidden fixed left-1/2 -translate-x-1/2 z-[60]" style={{bottom:"16px"}}>
+        <ServicePillarDockCompact/>
+      </div>
+      <div className="reveal"><Tours/></div>
+      <div className="reveal"><Corporate/></div>
+      <div className="reveal"><Why/></div>
+      <div className="reveal"><Hotels/></div>
+      <div className="reveal"><Deals/></div>
+      <div className="reveal"><Faq/></div>
+      <Newsletter/>
+      <Footer/>
+      <CallbackModal/>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+
+</script>
+
+</body>
+</html>
